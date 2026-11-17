@@ -11,6 +11,8 @@
 #include "project_config.h"
 #include "pwm_led.h"
 
+#include "nrf_log.h"
+
 APP_TIMER_DEF(esl_button_timer);
 
 static volatile bool raw_pressed;
@@ -26,7 +28,10 @@ static void esl_gpiote_button_handler(nrf_drv_gpiote_pin_t pin,
     raw_pressed = !nrf_gpio_pin_read(pin);
 }
 
-static void esl_gpiote_button_timer_handler(void* p_context) {
+
+static void esl_gpiote_button_timer_handler(
+    void* p_context)
+{
     (void)p_context;
 
     if (click_window > 0) {
@@ -50,16 +55,25 @@ static void esl_gpiote_button_timer_handler(void* p_context) {
     stable_pressed = pressed;
 
     if (!stable_pressed) {
+        NRF_LOG_INFO("Button released");
         return;
     }
 
+    NRF_LOG_INFO("Button pressed");
+
     if (click_window > 0) {
         click_window = 0;
+
+        NRF_LOG_INFO("Double click detected");
+
         esl_pwm_led_toggle_sequence();
     } else {
         click_window = ESL_BUTTON_DOUBLE_CLIK_TICKS;
+
+        NRF_LOG_INFO("First click detected");
     }
 }
+
 
 void esl_gpiote_button_init(void) {
     nrf_drv_gpiote_init();

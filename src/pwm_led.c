@@ -8,6 +8,8 @@
 #include "nrf_pwm.h"
 #include "project_config.h"
 
+#include "nrf_log.h"
+
 static nrf_drv_pwm_t esl_pwm = NRF_DRV_PWM_INSTANCE(0);
 static nrf_pwm_values_individual_t esl_sequence_values;
 static nrf_pwm_sequence_t esl_sequence;
@@ -100,6 +102,23 @@ void esl_pwm_led_start_sequence() { esl_pwm_sequence_going = true; }
 
 void esl_pwm_led_stop_sequence() { esl_pwm_sequence_going = false; }
 void esl_pwm_led_resume_sequence() { esl_pwm_sequence_going = true; }
-void esl_pwm_led_toggle_sequence() {
-    esl_pwm_sequence_going = !esl_pwm_sequence_going;
+
+void esl_pwm_led_toggle_sequence()
+{
+    esl_pwm_sequence_going =
+        !esl_pwm_sequence_going;
+
+    if (esl_pwm_sequence_going) {
+        NRF_LOG_INFO("PWM sequence started");
+    } else {
+        NRF_LOG_INFO("PWM sequence paused");
+        NRF_LOG_INFO(
+        "PWM values: Y=%u R=%u G=%u B=%u",
+        esl_sequence_values.channel_0,
+        esl_sequence_values.channel_1,
+        esl_sequence_values.channel_2,
+        esl_sequence_values.channel_3
+    );
+    }
 }
+

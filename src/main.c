@@ -1,27 +1,54 @@
-#include <blinky.h>
-#include <stdint.h>
 
-#include "app_timer.h"
 #include "blinky.h"
-#include "button.h"
-#include "nrf_drv_clock.h"
-#include "pwm_led.h"
 
-int main(void) {
-    nrf_drv_clock_init();
+#include "app_error.h"
+#include "app_timer.h"
+#include "nrf_drv_clock.h"
+
+#include "nrf_log.h"
+#include "nrf_log_ctrl.h"
+#include "nrf_log_default_backends.h"
+#include "nrf_log_backend_usb.h"
+
+static void clock_init(void)
+{
+    APP_ERROR_CHECK(nrf_drv_clock_init());
+
     nrf_drv_clock_lfclk_request(NULL);
 
     while (!nrf_drv_clock_lfclk_is_running()) {
     }
+}
+
+static void logs_init(void)
+{
+    APP_ERROR_CHECK(NRF_LOG_INIT(NULL));
+
+    NRF_LOG_DEFAULT_BACKENDS_INIT();
+}
+
+int main(void)
+{
+    clock_init();
+
+    APP_ERROR_CHECK(app_timer_init());
+
+    logs_init();
+
+    NRF_LOG_INFO("Application started");
+    NRF_LOG_INFO("Device ID: 6586");
+    NRF_LOG_INFO("PWM frequency: 1000 Hz");
+
     struct BlinkyConfig config;
+
     blinky_init(&config);
-    esl_pwm_led_start_sequence();
-    app_timer_init();
+
+    NRF_LOG_INFO("PWM initialized");
+    NRF_LOG_INFO("GPIOTE initialized");
+    NRF_LOG_INFO("Waiting for double click");
+
     while (1) {
-        if (esl_button_get_state(ESL_MAIN_BUTTON)) {
-            esl_pwm_led_stop_sequence();
-        } else {
-            esl_pwm_led_resume_sequence();
-        }
+        LOG_BACKEND_USB_PROCESS();
+        NRF_LOG_PROCESS();
     }
 }
