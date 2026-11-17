@@ -1,13 +1,11 @@
 #include <blinky.h>
-
+#include "pwm_led.h"
 
 int main(void)
 {
-    struct BlinkyConfig config;
-    blinky_init(&config);
-
+    pwm_init();
     while (1)
     {
-       serial_blinking(&config);
+       __WFE();
     }
 }

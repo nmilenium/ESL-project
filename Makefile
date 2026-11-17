@@ -16,12 +16,14 @@ SRC_FILES += \
   $(SDK_ROOT)/modules/nrfx/mdk/gcc_startup_nrf52840.S \
   $(SDK_ROOT)/modules/nrfx/soc/nrfx_atomic.c \
   $(SDK_ROOT)/modules/nrfx/mdk/system_nrf52840.c \
+  $(SDK_ROOT)/modules/nrfx/drivers/src/nrfx_pwm.c \
   $(SDK_ROOT)/components/boards/boards.c \
   $(SDK_ROOT)/components/libraries/util/app_util_platform.c \
   $(SDK_ROOT)/components/libraries/util/nrf_assert.c \
   $(PROJ_DIR)/src/button.c \
   $(PROJ_DIR)/src/blinky.c \
   $(PROJ_DIR)/src/led.c \
+  $(PROJ_DIR)/src/pwm_led.c \
   $(PROJ_DIR)/src/main.c
   
 
@@ -29,8 +31,13 @@ SRC_FILES += \
 INC_FOLDERS += \
   $(SDK_ROOT)/components/softdevice/mbr/headers \
   $(SDK_ROOT)/components/toolchain/cmsis/include \
+  $(SDK_ROOT)/modules/nrfx/drivers/include \
+  $(SDK_ROOT)/components/libraries/log \
+  $(SDK_ROOT)/components/libraries/experimental_section_vars \
+  $(SDK_ROOT)/components/libraries/log/src \
   $(SDK_ROOT)/components/libraries/util \
   $(SDK_ROOT)/components/libraries/delay \
+  $(SDK_ROOT)/integration/nrfx/legacy/ \
   $(SDK_ROOT)/components/drivers_nrf/nrf_soc_nosd \
   $(SDK_ROOT)/components/boards \
   $(SDK_ROOT)/modules/nrfx/mdk \
