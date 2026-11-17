@@ -92,13 +92,11 @@ void esl_pwm_led_init(uint8_t blinks_num[L_NUM]) {
     reset_sequence();
 
     memcpy(esl_pwm_led_blinks_num, blinks_num, L_NUM * sizeof(uint8_t));
-}
-
-void esl_pwm_led_start_sequence() {
-    esl_pwm_sequence_going = true;
     nrf_drv_pwm_simple_playback(&esl_pwm, &esl_sequence, 1,
                                 NRF_DRV_PWM_FLAG_LOOP);
 }
+
+void esl_pwm_led_start_sequence() { esl_pwm_sequence_going = true; }
 
 void esl_pwm_led_stop_sequence() { esl_pwm_sequence_going = false; }
 void esl_pwm_led_resume_sequence() { esl_pwm_sequence_going = true; }

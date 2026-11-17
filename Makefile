@@ -20,16 +20,22 @@ SRC_FILES += \
   $(SDK_ROOT)/components/boards/boards.c \
   $(SDK_ROOT)/components/libraries/util/app_util_platform.c \
   $(SDK_ROOT)/components/libraries/util/nrf_assert.c \
+  $(SDK_ROOT)/components/libraries/timer/app_timer.c \
+  $(SDK_ROOT)/modules/nrfx/drivers/src/nrfx_gpiote.c \
+  $(SDK_ROOT)/modules/nrfx/drivers/src/nrfx_clock.c \
+  $(SDK_ROOT)/integration/nrfx/legacy/nrf_drv_clock.c \
   $(PROJ_DIR)/src/button.c \
   $(PROJ_DIR)/src/blinky.c \
   $(PROJ_DIR)/src/led.c \
   $(PROJ_DIR)/src/pwm_led.c \
+  $(PROJ_DIR)/src/gpiote_button.c \
   $(PROJ_DIR)/src/main.c
   
 
 # Include folders common to all targets
 INC_FOLDERS += \
   $(SDK_ROOT)/components/softdevice/mbr/headers \
+  $(SDK_ROOT)/components/libraries/timer/ \
   $(SDK_ROOT)/components/toolchain/cmsis/include \
   $(SDK_ROOT)/modules/nrfx/drivers/include \
   $(SDK_ROOT)/components/libraries/log \

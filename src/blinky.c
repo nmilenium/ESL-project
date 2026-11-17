@@ -1,13 +1,14 @@
 #include "blinky.h"
 
+#include "gpiote_button.h"
 #include "pwm_led.h"
 
 void blinky_init(struct BlinkyConfig* config) {
-    esl_button_init();
     *config = (struct BlinkyConfig){
         .blinks = {Y_BLINKS, R_BLINKS, G_BLINKS, B_BLINKS},
         .leds = {ESL_LED_YELLOW, ESL_LED_RED, ESL_LED_GREEN, ESL_LED_BLUE}};
     esl_pwm_led_init((config->blinks));
+    esl_gpiote_button_init();
 }
 
 void blink_led_n_times(esl_led_t led, uint8_t n) {
