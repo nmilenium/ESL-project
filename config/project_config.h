@@ -16,8 +16,6 @@
 
 #define L_NUM 4
 
-#define LED_PWM_TOP       1000u
-#define LED_FADE_STEPS    100u
-#define LED_FADE_STEP_MS  5u
-#define LED_PAUSE_MS      200u
+#define ESL_LED_PWM_TOP 1000
+#define ESL_LED_PWM_STEP 1
 #endif

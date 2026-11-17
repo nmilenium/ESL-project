@@ -1,124 +1,107 @@
 #include "pwm_led.h"
 
-static uint8_t m_blink_counts[L_NUM];
+#include <stdint.h>
+#include <string.h>
 
-static uint8_t m_blinks_done   = 0;
-static bool    m_sequence_done = false;
+#include "led.h"
+#include "nrf_drv_pwm.h"
+#include "nrf_pwm.h"
+#include "project_config.h"
 
-static nrf_drv_pwm_t m_pwm0 = NRF_DRV_PWM_INSTANCE(0);
-static uint16_t                    m_top;
-static uint16_t                    m_step;
-static uint8_t                     m_phase;
-static nrf_pwm_values_individual_t m_seq_values;
-static nrf_pwm_sequence_t const    m_seq =
-{
-    .values.p_individual = &m_seq_values,
-    .length              = NRF_PWM_VALUES_LENGTH(m_seq_values),
-    .repeats             = 0,
-    .end_delay           = 0
-};
+static nrf_drv_pwm_t esl_pwm = NRF_DRV_PWM_INSTANCE(0);
+static nrf_pwm_values_individual_t esl_sequence_values;
+static nrf_pwm_sequence_t esl_sequence;
 
-static void esl_pwm_handler(nrf_drv_pwm_evt_type_t event_type)
-{
-    if (event_type == NRF_DRV_PWM_EVT_FINISHED)
-    {
-        if (m_sequence_done)
-        {
-            m_seq_values.channel_0 = 0;
-            m_seq_values.channel_1 = 0;
-            m_seq_values.channel_2 = 0;
-            m_seq_values.channel_3 = 0;
-            m_phase                = 0;
+static uint8_t esl_pwm_led_blinks_num[L_NUM];
+static uint8_t esl_pwm_phase;
+static uint8_t blinks_done;
+static bool sequence_done;
+static volatile bool esl_pwm_sequence_going;
 
-            m_blinks_done  = 0;
-            m_sequence_done = false;
+static void reset_sequence() {
+    esl_sequence_values.channel_0 = 0;
+    esl_sequence_values.channel_1 = 0;
+    esl_sequence_values.channel_2 = 0;
+    esl_sequence_values.channel_3 = 0;
+
+    esl_pwm_phase = 0;
+    blinks_done = 0;
+    sequence_done = false;
+}
+
+static void esl_pwm_handler(nrf_drv_pwm_evt_type_t event_type) {
+    if (event_type == NRF_DRV_PWM_EVT_FINISHED && esl_pwm_sequence_going) {
+        if (sequence_done) {
+            reset_sequence();
         }
-        uint8_t channel    = m_phase >> 1;
-        bool down = (m_phase & 1u) != 0;
-
-        uint16_t * p_channels = (uint16_t *)&m_seq_values;
+        uint8_t channel = esl_pwm_phase >> 1;
+        bool down = (esl_pwm_phase & 1) != 0;
+        uint16_t* p_channels = (uint16_t*)&esl_sequence_values;
         uint16_t value = p_channels[channel];
-        if (!down)
-        {
-            uint32_t next = (uint32_t)value + m_step;
 
-            if (next >= m_top)
-            {
-                value = m_top;
-                m_phase++;
-            }
-            else
-            {
-                value = (uint16_t)next;
-            }
-        }
-        else
-        {
-            if (value <= m_step)
-            {
+        if (down) {
+            if (value <= ESL_LED_PWM_STEP) {
                 value = 0;
-                m_blinks_done++;
-
-                if (m_blinks_done >= m_blink_counts[channel])
-                {
-                    m_blinks_done = 0;
-
-                    if (channel == 3)
-                    {
-                        m_sequence_done = true;
+                blinks_done++;
+                if (blinks_done >= esl_pwm_led_blinks_num[channel]) {
+                    blinks_done = 0;
+                    if (channel == 3) {
+                        sequence_done = true;
+                    } else {
+                        esl_pwm_phase = (uint8_t)((channel + 1) * 2);
                     }
-                    else
-                    {
-                        m_phase = (uint8_t)((channel + 1u) * 2u);
-                    }
+                } else {
+                    esl_pwm_phase = (uint8_t)(channel * 2);
                 }
-                else
-                {
-                    m_phase = (uint8_t)(channel * 2u);
-                }
+            } else {
+                value -= ESL_LED_PWM_STEP;
             }
-            else
-            {
-                value -= m_step;
+        } else {
+            uint32_t next = (uint32_t)value + ESL_LED_PWM_STEP;
+
+            if (next >= ESL_LED_PWM_TOP) {
+                value = ESL_LED_PWM_TOP;
+                esl_pwm_phase++;
+            } else {
+                value = (uint16_t)next;
             }
         }
         p_channels[channel] = value;
     }
 }
 
-void esl_pwm_init(uint8_t blinks_counts[4], uint8_t top_value, void (*esl_pwm_handler)(nrf_drv_pwm_evt_type_t))
-{
-    nrf_drv_pwm_config_t const config0 =
-    {
-        .output_pins =
-        {
-            ESL_LED_YELLOW | NRF_DRV_PWM_PIN_INVERTED,
-            ESL_LED_RED    | NRF_DRV_PWM_PIN_INVERTED,
-            ESL_LED_GREEN  | NRF_DRV_PWM_PIN_INVERTED,
-            ESL_LED_BLUE   | NRF_DRV_PWM_PIN_INVERTED
-        },
+void esl_pwm_led_init(uint8_t blinks_num[L_NUM]) {
+    nrf_drv_pwm_config_t config = {
+        .output_pins = {ESL_LED_YELLOW | NRF_DRV_PWM_PIN_INVERTED,
+                        ESL_LED_RED | NRF_DRV_PWM_PIN_INVERTED,
+                        ESL_LED_GREEN | NRF_DRV_PWM_PIN_INVERTED,
+                        ESL_LED_BLUE | NRF_DRV_PWM_PIN_INVERTED},
         .irq_priority = APP_IRQ_PRIORITY_LOWEST,
-        .base_clock   = NRF_PWM_CLK_1MHz,
-        .count_mode   = NRF_PWM_MODE_UP,
-        .top_value    = m_top,
-        .load_mode    = NRF_PWM_LOAD_INDIVIDUAL,
-        .step_mode    = NRF_PWM_STEP_AUTO
-    };
-    nrf_drv_pwm_init(&m_pwm0, &config0, esl_pwm_handler);
+        .base_clock = NRF_PWM_CLK_1MHz,
+        .count_mode = NRF_PWM_MODE_UP,
+        .top_value = ESL_LED_PWM_TOP,
+        .load_mode = NRF_PWM_LOAD_INDIVIDUAL,
+        .step_mode = NRF_PWM_STEP_AUTO};
+    nrf_drv_pwm_init(&esl_pwm, &config, esl_pwm_handler);
 
-    m_seq_values.channel_0 = 0;
-    m_seq_values.channel_1 = 0;
-    m_seq_values.channel_2 = 0;
-    m_seq_values.channel_3 = 0;
-    m_phase                = 0;
+    esl_sequence.values.p_individual = &esl_sequence_values;
+    esl_sequence.length = NRF_PWM_VALUES_LENGTH(esl_sequence_values);
+    esl_sequence.repeats = 0;
+    esl_sequence.end_delay = 0;
 
-    m_blinks_done  = 0;
-    m_sequence_done = false;
+    reset_sequence();
 
-    (void)nrf_drv_pwm_simple_playback(&m_pwm0, &m_seq, 1, NRF_DRV_PWM_FLAG_LOOP);
+    memcpy(esl_pwm_led_blinks_num, blinks_num, L_NUM * sizeof(uint8_t));
 }
 
-void esl_pwm_led_set_sequence(uint8_t *blink_counts)
-{
-    memcpy(m_blink_counts, blink_counts, sizeof(*blink_counts) * L_NUM);
+void esl_pwm_led_start_sequence() {
+    esl_pwm_sequence_going = true;
+    nrf_drv_pwm_simple_playback(&esl_pwm, &esl_sequence, 1,
+                                NRF_DRV_PWM_FLAG_LOOP);
+}
+
+void esl_pwm_led_stop_sequence() { esl_pwm_sequence_going = false; }
+void esl_pwm_led_resume_sequence() { esl_pwm_sequence_going = true; }
+void esl_pwm_led_toggle_sequence() {
+    esl_pwm_sequence_going = !esl_pwm_sequence_going;
 }
