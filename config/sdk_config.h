@@ -930,7 +930,7 @@
 // <e> PWM_CONFIG_LOG_ENABLED - Enables logging in the module.
 //==========================================================
 #ifndef PWM_CONFIG_LOG_ENABLED
-#define PWM_CONFIG_LOG_ENABLED 0
+#define PWM_CONFIG_LOG_ENABLED 1
 #endif
 // <o> PWM_CONFIG_LOG_LEVEL  - Default Severity level
  
@@ -3107,6 +3107,22 @@
 
 #ifndef NRF_LOG_STR_FORMATTER_TIMESTAMP_FORMAT_ENABLED
 #define NRF_LOG_STR_FORMATTER_TIMESTAMP_FORMAT_ENABLED 1
+#endif
+
+#ifndef PWM_ENABLED
+#define PWM_ENABLED       1
+#endif
+
+#ifndef PWM0_ENABLED
+#define PWM0_ENABLED      1
+#endif
+
+#ifndef NRFX_PWM_ENABLED
+#define NRFX_PWM_ENABLED  1
+#endif
+
+#ifndef NRFX_PWM0_ENABLED
+#define NRFX_PWM0_ENABLED 1
 #endif
 
 // </h> 
