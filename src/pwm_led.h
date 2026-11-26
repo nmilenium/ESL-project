@@ -1,15 +1,14 @@
 #ifndef ESL_PWM_LED_H
 #define ESL_PWM_LED_H
 
-#include "project_config.h"
-#include "nrf_drv_pwm.h"
-#include "led.h"
-#include <stdlib.h>
+#include <stdint.h>
 
-void esl_pwm_led_init();
-void esl_pwm_led_set_sequence(uint8_t m_blink_counts[L_NUM]);
-void esl_pwm_led_blink();
-void esl_pwm_led_duty_cycle_led_step();
-void els_pwm_led_duty_cycle_sequence_step();
+#include "project_config.h"
+
+void esl_pwm_led_init(uint8_t blinks_num[L_NUM]);
+void esl_pwm_led_start_sequence();
+void esl_pwm_led_stop_sequence();
+void esl_pwm_led_resume_sequence();
+void esl_pwm_led_toggle_sequence();
 
 #endif
