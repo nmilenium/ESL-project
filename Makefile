@@ -30,6 +30,7 @@ SRC_FILES += \
   $(PROJ_DIR)/src/pwm_led.c \
   $(PROJ_DIR)/src/gpiote_button.c \
   $(PROJ_DIR)/src/main.c \
+  $(PROJ_DIR)/src/hsv.c \
   $(SDK_ROOT)/modules/nrfx/mdk/gcc_startup_nrf52840.S \
   $(SDK_ROOT)/components/boards/boards.c \
   $(SDK_ROOT)/integration/nrfx/legacy/nrf_drv_clock.c \
