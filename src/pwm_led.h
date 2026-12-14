@@ -10,5 +10,7 @@ void esl_pwm_led_start_sequence();
 void esl_pwm_led_stop_sequence();
 void esl_pwm_led_resume_sequence();
 void esl_pwm_led_toggle_sequence();
+void esl_pwm_led_set_rgb(uint16_t r, uint16_t g, uint16_t b);
+void esl_pwm_led_use_blinky(void);
 
 #endif
