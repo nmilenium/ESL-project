@@ -29,6 +29,8 @@ SRC_FILES += \
   $(PROJ_DIR)/src/led.c \
   $(PROJ_DIR)/src/pwm_led.c \
   $(PROJ_DIR)/src/gpiote_button.c \
+  $(PROJ_DIR)/src/color_picker.c \
+  $(PROJ_DIR)/src/gpiote_button.c \
   $(PROJ_DIR)/src/main.c \
   $(PROJ_DIR)/src/hsv.c \
   $(SDK_ROOT)/modules/nrfx/mdk/gcc_startup_nrf52840.S \
